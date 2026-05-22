@@ -7,10 +7,10 @@
 #include <raymath.h>
 #include <stdlib.h>
 
-//#define STB_IMAGE_IMPLEMENTATION
-//#define STB_IMAGE_WRITE_IMPLEMENTATION
+#define STB_IMAGE_IMPLEMENTATION
+#define STB_IMAGE_WRITE_IMPLEMENTATION
 
-#include "libtinyfiledialogs/tinyfiledialogs.h"
+#include "portal_file_dialog.h"
 #include "darray.h"
 
 #include "common.h"
@@ -155,14 +155,7 @@ static void write_data_to_img(Context* ctx, jsLine* data)
 
 
 void load_from_javascript(Context* ctx) {
-    const char* filters[] = { "*.txt" };
-    const char* path = tinyfd_openFileDialog(
-            "Open Image",
-            "",
-            ARRAY_LEN(filters),
-            filters,
-            "Text Files",
-            0);
+    char* path = portal_open_file_dialog("Open Image", "*.txt");
     if (!path) {
         fprintf(stderr, "Failed to get path!\n");
         return;
@@ -171,6 +164,7 @@ void load_from_javascript(Context* ctx) {
     FILE* file = fopen(path, "rb");
     if (!file) {
         fprintf(stderr, "failed to open file: %s\n", path);
+        free(path);
         return;
     }
 
@@ -199,6 +193,7 @@ void load_from_javascript(Context* ctx) {
     }
 
     fclose(file);
+    free(path);
 
     Vector2I dim = get_image_dim_from_js(lines);
 
@@ -690,6 +685,8 @@ static void undo(Context* ctx) {
             }
             darrayDestroy(pixels);
         };
+        case SAVE_STATE_TYPE_BUCKET_FILL:
+            break;
         default:
             break;
     }

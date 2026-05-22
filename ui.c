@@ -7,7 +7,7 @@
 
 #include <raylib.h>
 
-#include "libtinyfiledialogs/tinyfiledialogs.h"
+#include "portal_file_dialog.h"
 
 #define CLAY_IMPLEMENTATION
 #include "clay.h"
@@ -132,14 +132,7 @@ void utilities_new_dropdown_item_on_hover(Clay_ElementId element_id, Clay_Pointe
 void utilities_open_image_dropdown_item_on_hover(Clay_ElementId element_id, Clay_PointerData pointer_info, void* user_data) {
     Context* ctx = (Context*)user_data;
     if (pointer_info.state == CLAY_POINTER_DATA_PRESSED_THIS_FRAME) {
-        const char* filters[] = { "*.png", "*.jpg", "*.jpeg" };
-        const char* path = tinyfd_openFileDialog(
-                "Open Image",
-                "",
-                ARRAY_LEN(filters),
-                filters,
-                "Images",
-                0);
+        char* path = portal_open_file_dialog("Open Image", "*.png;*.jpg;*.jpeg");
         if (!path) {
             fprintf(stderr, "Failed to get path from file dialog!\n");
             return;
@@ -149,6 +142,7 @@ void utilities_open_image_dropdown_item_on_hover(Clay_ElementId element_id, Clay
         ctx->image_data = stbi_load(path, &ctx->new_image_width, &ctx->new_image_height, &channels, 4);
         if (!ctx->image_data) {
             fprintf(stderr, "Failed to create image in memory\n");
+            free(path);
             return;
         }
         initzialize_img_alpha(ctx);
@@ -162,6 +156,7 @@ void utilities_open_image_dropdown_item_on_hover(Clay_ElementId element_id, Clay
 
         ctx->loaded_ratio = (float)ctx->loaded_tex.width / (float)ctx->loaded_tex.height;
         ctx->mode = UI_MODE_IMAGE_EDITING;
+        free(path);
     }
 }
 
@@ -175,18 +170,13 @@ void utilities_open_javascript_dropdown_item_on_hover(Clay_ElementId element_id,
 void utilities_export_image_dropdown_item_on_hover(Clay_ElementId element_id, Clay_PointerData pointer_info, void* user_data) {
     Context* ctx = (Context*)user_data;
     if (pointer_info.state == CLAY_POINTER_DATA_PRESSED_THIS_FRAME) {
-        const char* filters[] = { "*.png" };
-        const char* path = tinyfd_saveFileDialog(
-                "",
-                "",
-                ARRAY_LEN(filters),
-                filters,
-                "Image Files");
+        char* path = portal_save_file_dialog("Save Image", "image.png", "*.png");
         if (!path) {
             fprintf(stderr, "Failed to path from filedialog\n");
             return;
         }
         stbi_write_png(path, ctx->new_image_width, ctx->new_image_height, 4, ctx->image_data, ctx->new_image_width * 4);
+        free(path);
     }
 }
 
@@ -486,13 +476,7 @@ void export_js_menu_close_button_on_hover(Clay_ElementId element_id, Clay_Pointe
 void export_js_menu_export_button_on_hover(Clay_ElementId element_id, Clay_PointerData pointer_info, void* user_data) {
     Context* ctx = (Context*)user_data;
     if (pointer_info.state == CLAY_POINTER_DATA_PRESSED_THIS_FRAME) {
-        const char* filters[] = { "*.txt", "*.js" };
-        const char* path = tinyfd_saveFileDialog(
-                "",
-                "",
-                ARRAY_LEN(filters),
-                filters,
-                "Text or Js files");
+        char* path = portal_save_file_dialog("Export Javascript", "export.txt", "*.txt;*.js");
         if (!path) {
             fprintf(stderr, "Failed to get path from file dialog\n");
             return;
@@ -500,6 +484,7 @@ void export_js_menu_export_button_on_hover(Clay_ElementId element_id, Clay_Point
         FILE* file = fopen(path, "wb");
         if (!file) {
             fprintf(stderr, "Failed to open file: %s\n", path);
+            free(path);
             return;
         }
 
@@ -508,6 +493,7 @@ void export_js_menu_export_button_on_hover(Clay_ElementId element_id, Clay_Point
         image_to_javascript(ctx, file, ctx->ui_state.export_var_name_x.array, ctx->ui_state.export_var_name_y.array);
 
         fclose(file);
+        free(path);
         ctx->enalbe_ui_click_cooldown = true;
     }
 }
@@ -1243,7 +1229,7 @@ void compute_clay_layout(struct Context* ctx, Texture2D* textures, size_t images
 void add_character_to_input_box(uiInputBox* box, char* max_num) {
     char c = GetCharPressed();
     char key = GetKeyPressed();
-    
+
     if (box->type & UI_INPUT_BOX_TYPE_NUMBERS) {
         if (c >= 48 && c <= 57 && box->index < box->length) {
             if (!(c == 48 && box->index == 0)) {
