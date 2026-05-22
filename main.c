@@ -7,10 +7,8 @@
 #include <raymath.h>
 #include <stdlib.h>
 
-#define STB_IMAGE_IMPLEMENTATION
-#define STB_IMAGE_WRITE_IMPLEMENTATION
-
-#include "portal_file_dialog.h"
+#include "platform_dialog.h"
+#include "platform_paths.h"
 #include "darray.h"
 
 #include "common.h"
@@ -155,7 +153,7 @@ static void write_data_to_img(Context* ctx, jsLine* data)
 
 
 void load_from_javascript(Context* ctx) {
-    char* path = portal_open_file_dialog("Open Image", "*.txt");
+    char* path = platform_open_file_dialog("Open JavaScript File", "JavaScript files|*.txt");
     if (!path) {
         fprintf(stderr, "Failed to get path!\n");
         return;
@@ -768,23 +766,23 @@ int32_t main() {
     Clay_Raylib_Initialize(ctx.window_width, ctx.window_height, "Draw to Javascript", FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT);
     SetWindowMinSize(800, 600);
 
-    Image icon = LoadImage("res/images/paint.png");
+    Image icon = LoadImage(get_resource_path("images/paint.png"));
     SetWindowIcon(icon);
     UnloadImage(icon);
 
     Font fonts[2] = {
-        LoadFontEx("res/fonts/AdwaitaSans-Regular.ttf", 20, 0, 250),
-        LoadFontEx("res/fonts/AdwaitaSans-Regular.ttf", 40, 0, 250),
+        LoadFontEx(get_resource_path("fonts/AdwaitaSans-Regular.ttf"), 20, 0, 250),
+        LoadFontEx(get_resource_path("fonts/AdwaitaSans-Regular.ttf"), 40, 0, 250),
     };
     Clay_SetMeasureTextFunction(Raylib_MeasureText, fonts);
 
     Texture2D ui_images[] ={
-        LoadTexture("res/images/document.png"),
-        LoadTexture("res/images/export.png"),
-        LoadTexture("res/images/setting.png"),
-        LoadTexture("res/images/brush.png"),
-        LoadTexture("res/images/eraser.png"),
-        LoadTexture("res/images/paint-bucket.png"),
+        LoadTexture(get_resource_path("images/document.png")),
+        LoadTexture(get_resource_path("images/export.png")),
+        LoadTexture(get_resource_path("images/setting.png")),
+        LoadTexture(get_resource_path("images/brush.png")),
+        LoadTexture(get_resource_path("images/eraser.png")),
+        LoadTexture(get_resource_path("images/paint-bucket.png")),
     };
 
     ctx.mode = UI_MODE_FILE_SELECTION;

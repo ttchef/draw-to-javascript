@@ -7,7 +7,7 @@
 
 #include <raylib.h>
 
-#include "portal_file_dialog.h"
+#include "platform_dialog.h"
 
 #define CLAY_IMPLEMENTATION
 #include "clay.h"
@@ -132,7 +132,7 @@ void utilities_new_dropdown_item_on_hover(Clay_ElementId element_id, Clay_Pointe
 void utilities_open_image_dropdown_item_on_hover(Clay_ElementId element_id, Clay_PointerData pointer_info, void* user_data) {
     Context* ctx = (Context*)user_data;
     if (pointer_info.state == CLAY_POINTER_DATA_PRESSED_THIS_FRAME) {
-        char* path = portal_open_file_dialog("Open Image", "*.png;*.jpg;*.jpeg");
+        char* path = platform_open_file_dialog("Open Image", "Image files|*.png;*.jpg;*.jpeg");
         if (!path) {
             fprintf(stderr, "Failed to get path from file dialog!\n");
             return;
@@ -170,7 +170,7 @@ void utilities_open_javascript_dropdown_item_on_hover(Clay_ElementId element_id,
 void utilities_export_image_dropdown_item_on_hover(Clay_ElementId element_id, Clay_PointerData pointer_info, void* user_data) {
     Context* ctx = (Context*)user_data;
     if (pointer_info.state == CLAY_POINTER_DATA_PRESSED_THIS_FRAME) {
-        char* path = portal_save_file_dialog("Save Image", "image.png", "*.png");
+        char* path = platform_save_file_dialog("Save Image", "image.png", "PNG files|*.png");
         if (!path) {
             fprintf(stderr, "Failed to path from filedialog\n");
             return;
@@ -476,7 +476,7 @@ void export_js_menu_close_button_on_hover(Clay_ElementId element_id, Clay_Pointe
 void export_js_menu_export_button_on_hover(Clay_ElementId element_id, Clay_PointerData pointer_info, void* user_data) {
     Context* ctx = (Context*)user_data;
     if (pointer_info.state == CLAY_POINTER_DATA_PRESSED_THIS_FRAME) {
-        char* path = portal_save_file_dialog("Export Javascript", "export.txt", "*.txt;*.js");
+        char* path = platform_save_file_dialog("Export Javascript", "export.txt", "JavaScript files|*.txt;*.js");
         if (!path) {
             fprintf(stderr, "Failed to get path from file dialog\n");
             return;
