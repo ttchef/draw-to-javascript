@@ -4,9 +4,6 @@
 #include <unistd.h>
 #include <sys/wait.h>
 
-// Simple file dialog implementation using xdg-desktop-portal
-// This works with Wayland compositors like Hyprland
-
 static char* call_zenity(const char* zenity_args) {
     int pipefd[2];
     if (pipe(pipefd) == -1) {
@@ -22,23 +19,19 @@ static char* call_zenity(const char* zenity_args) {
         return NULL;
     }
 
-    if (pid == 0) { // Child process
-        close(pipefd[0]); // Close read end
-        dup2(pipefd[1], STDOUT_FILENO); // Redirect stdout to pipe
+    if (pid == 0) {
+        close(pipefd[0]);
+        dup2(pipefd[1], STDOUT_FILENO); 
         close(pipefd[1]);
 
-        // Try zenity first (most common)
         execlp("zenity", "zenity", "--file-selection", zenity_args, NULL);
 
-        // If zenity fails, try kdialog
         execlp("kdialog", "kdialog", "--getopenfilename", NULL);
 
-        // If both fail, exit with error
         _exit(1);
-    } else { // Parent process
-        close(pipefd[1]); // Close write end
+    } else { 
+        close(pipefd[1]); 
 
-        // Read output
         char buffer[4096];
         ssize_t bytes_read = read(pipefd[0], buffer, sizeof(buffer) - 1);
         close(pipefd[0]);
@@ -49,7 +42,6 @@ static char* call_zenity(const char* zenity_args) {
         if (bytes_read > 0 && WIFEXITED(status) && WEXITSTATUS(status) == 0) {
             buffer[bytes_read] = '\0';
 
-            // Remove trailing newlines
             while (bytes_read > 0 && (buffer[bytes_read - 1] == '\n' || buffer[bytes_read - 1] == '\r')) {
                 buffer[--bytes_read] = '\0';
             }
